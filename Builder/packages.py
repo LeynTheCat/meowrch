@@ -2,53 +2,53 @@ from utils.schemes import DistributionPackages, PackageInfo, Packages
 
 BASE = Packages(
 	pacman=DistributionPackages(
-		common=[  
+		common=[
 			##==> Base tools and daemons
 			###########################################
-			"base-devel", "git", "networkmanager", "libnotify", "bluez", 
-            "bluez-utils", "playerctl", "upower", "brightnessctl", 
+			"base-devel", "git", "networkmanager", "libnotify", "bluez",
+            "bluez-utils", "playerctl", "upower", "brightnessctl",
 			"udiskie", "xdg-desktop-portal-gtk", "xdg-desktop-portal",
             "mkinitcpio", "xorg-server-xvfb", "gobject-introspection",
             "power-profiles-daemon", "gvfs-mtp", "android-udev",
 
 			##==> Audio
             ###########################################
-            "pipewire-jack", "pipewire-alsa", "wireplumber", 
-			"python-pyalsa", "pamixer", "pipewire", 
+            "pipewire-jack", "pipewire-alsa", "wireplumber",
+			"python-pyalsa", "pamixer", "pipewire",
 			"pipewire-pulse", "pipewire-audio", "sof-firmware",
-            
+
 			##==> CLI-Tools
 			###########################################
             "jq", "fastfetch", "lsd", "bat", "micro", "sudo",
-            "btop", "yazi", "starship", "openssh", "sshfs", 
+            "btop", "yazi", "starship", "openssh", "sshfs",
             "wget", "neovim", "tmux", "ffmpeg", "cliphist",
-            "tree", "bash-completion", "zsh", "zsh-syntax-highlighting", 
+            "tree", "bash-completion", "zsh", "zsh-syntax-highlighting",
             "zsh-autosuggestions", "zsh-history-substring-search",
             "fish", "matugen",
 
-			##==> GUI 
+			##==> GUI
 			###########################################
-			"sddm", "plymouth", "firefox", "kitty", "blueman", "file-roller", "nemo", 
-            "nemo-fileroller", "nemo-compare", "gvfs", "ffmpegthumbnailer", "imagemagick", 
-            "vlc", "loupe", "qt5ct", "qt6ct", "qt5-graphicaleffects", 
-            "qt5-svg", "qt5-multimedia", "qt5-quickcontrols2", "gst-plugins-good", 
+			"sddm", "plymouth", "firefox", "kitty", "blueman", "file-roller", "nemo",
+            "nemo-fileroller", "nemo-compare", "gvfs", "ffmpegthumbnailer", "imagemagick",
+            "vlc", "loupe", "qt5ct", "qt6ct", "qt5-graphicaleffects",
+            "qt5-svg", "qt5-multimedia", "qt5-quickcontrols2", "gst-plugins-good",
             "redshift", "zenity", "polkit-gnome", "gnome-disk-utility","rofimoji",
             "satty", "rofi", "qalculate-gtk", "breeze", "breeze5", "adw-gtk-theme",
-            
+
 			##==> Fonts
             ###########################################
-            "ttf-hack-nerd", "noto-fonts", "noto-fonts-cjk", 
-			"noto-fonts-emoji", "noto-fonts-extra", "ttf-iosevka-nerd", 
-			"ttf-jetbrains-mono", "ttf-jetbrains-mono-nerd", 
+            "ttf-hack-nerd", "noto-fonts", "noto-fonts-cjk",
+			"noto-fonts-emoji", "noto-fonts-extra", "ttf-iosevka-nerd",
+			"ttf-jetbrains-mono", "ttf-jetbrains-mono-nerd",
 			"ttf-fira-code",
 		],
 		bspwm_packages=[
-			"xorg-server", "bspwm", "sxhkd", "xorg-xinit", "xclip", "feh", 
+			"xorg-server", "bspwm", "sxhkd", "xorg-xinit", "xclip", "feh",
 			"wmname", "polybar", "xorg-xrandr", "xsettingsd", "clipnotify",
             "dunst", "xorg-xsetroot", "picom", "maim"
 		],
 		hyprland_packages=[
-			"hyprland", "waybar", "hyprlock", "awww", "wl-clipboard", 
+			"hyprland", "waybar", "hyprlock", "awww", "wl-clipboard",
             "xdg-desktop-portal-hyprland", "qt5-wayland", "qt6-wayland",
 			"xdg-desktop-portal-wlr", "hypridle", "hyprpicker", "wlr-randr",
             "uwsm", "libnewt", "swaync", "wl-clip-persist", "grim", "slurp"
@@ -64,23 +64,24 @@ BASE = Packages(
             ###########################################
             "visual-studio-code-bin", "nemo-tags", "hotkeyhub-bin",
             "pwvucontrol",
-            
+
             ##==> Customization: Themes, icons and cursors
             ###########################################
             "bibata-cursor-theme-bin", "tela-circle-icon-theme-dracula",
             "pawlette", "firefox-gnome-theme",
-            
+
             ##==> CLI-Tools
             ###########################################
             "cava", "pokemon-colorscripts",
-            
+
             ##==> Fonts
             ###########################################
             "ttf-meslo-nerd-font-powerlevel10k",
 		],
 		bspwm_packages=["xkb-switch", "betterlockscreen"],
 		hyprland_packages=[
-			"hyprprop", "grimblast-git", "mewline"
+			"hyprprop", "grimblast-git", "mewline",
+			"neowall-bin"
 		]
 	)
 )
@@ -103,8 +104,8 @@ CUSTOM = {
 		"vesktop": PackageInfo("Custom Discord client", recommended=True, aur=True)
 	},
 	"games": {
-		"steam": PackageInfo("The best launcher for games", recommended=True, selected=True), 
-		"gamemode": PackageInfo("Game optimization tool", recommended=True, selected=True), 
+		"steam": PackageInfo("The best launcher for games", recommended=True, selected=True),
+		"gamemode": PackageInfo("Game optimization tool", recommended=True, selected=True),
 		"mangohud": PackageInfo("Displays metrics in running games"),
         "portproton": PackageInfo("Launcher for Windows games with good optimization", recommended=True, aur=True)
 	},

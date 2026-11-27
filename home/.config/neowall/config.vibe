@@ -1,0 +1,9 @@
+default {
+  shader ~/.local/share/wallpapers/neowall/cosmic_nebula.glsl
+  shader_speed 0.8
+  shader_fps 30
+  palette "#151218 #e7e0e8 #d3bbfd #cdc2db #65eefa"
+
+  pause_on_fullscreen true
+  pause_coverage_threshold 1.0
+}

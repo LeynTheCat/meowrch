@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec "${XDG_BIN_HOME:-$HOME/.local/bin}/neowall-palette.sh" "$@"
