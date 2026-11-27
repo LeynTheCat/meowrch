@@ -1,0 +1,129 @@
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "JetBrainsMono Nerd Font";
+    font-weight: bold;
+    font-size: 12px;
+    min-height: 10px;
+}
+
+window#waybar {
+    background: rgba(0, 0, 0, 0.45);
+    padding-left: 12px;
+    padding-right: 16px;
+}
+
+tooltip {
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
+    border-radius: 8px;
+}
+
+#workspaces,
+#taskbar,
+#custom-media,
+#clock,
+#language,
+#custom-capslock,
+#system-info,
+#system-levels,
+#control-panel,
+#tray {
+    background: transparent;
+    margin: 0 4px;
+    padding-left: 2px;
+    padding-right: 2px;
+}
+
+#workspaces {
+    margin-left: 16px;
+}
+#workspaces button {
+    padding: 2px 4px;
+    margin: 4px 1px;
+    color: #cccccc;
+    border-radius: 8px;
+    font-size: 11px;
+    transition-property: color, background, padding, margin;
+    transition-duration: 0.25s;
+    transition-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+#workspaces button.active {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    font-weight: bold;
+    padding-left: 12px;
+    padding-right: 12px;
+    margin-left: 3px;
+    margin-right: 3px;
+}
+#workspaces button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transition-duration: 0.15s;
+}
+
+#taskbar button {
+    padding: 2px 4px;
+    margin: 4px 1px;
+    color: #dddddd;
+    border-radius: 8px;
+    font-size: 11px;
+    transition-property: color, background, padding, margin;
+    transition-duration: 0.25s;
+    transition-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+#taskbar button.active {
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+    padding-left: 12px;
+    padding-right: 12px;
+    margin-left: 3px;
+    margin-right: 3px;
+}
+#taskbar button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transition-duration: 0.15s;
+}
+
+#clock,
+#custom-media,
+#language,
+#custom-capslock,
+#system-info,
+#system-levels,
+#control-panel {
+    color: #f0f0f0;
+    padding: 2px 8px;
+    margin: 4px 2px;
+    border-radius: 8px;
+    transition-property: color, background;
+    transition-duration: 0.2s;
+    transition-timing-function: ease;
+}
+#clock:hover,
+#custom-media:hover,
+#language:hover,
+#custom-capslock:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+#tray {
+    padding-left: 16px;
+    padding-right: 4px;
+    background: transparent;
+}
+#tray menu * { min-height: 16px; }
+#tray menu separator { min-height: 10px; }
+#tray:hover {
+    background: transparent;
+}
+
+#custom-power {
+    margin-right: 16px;
+}
+#control-panel > * {
+    margin-right: 14px;
+}
+#control-panel > *:last-child {
+    margin-right: 0;
+}

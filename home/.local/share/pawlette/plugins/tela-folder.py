@@ -174,6 +174,14 @@ def _find_tela_parents() -> list[Path]:
             if not d.is_dir() or d.name in seen:
                 continue
             if d.name.startswith("Tela") and (d / "index.theme").is_file():
+                try:
+                    generated = "pawlette" in (d / "index.theme").read_text(
+                        encoding="utf-8", errors="ignore"
+                    ).lower()
+                except OSError:
+                    generated = False
+                if generated:
+                    continue
                 # Must expose a classic default-folder source we can recolor.
                 if (d / "scalable" / "places" / "default-folder.svg").is_file():
                     seen.add(d.name)
@@ -467,7 +475,7 @@ def main() -> int:
     if written == 0:
         log.warning("No icons were recolored — override theme is empty.")
         return 0
-    if do_set:
+    if do_set and not os.environ.get("MEOWRCH_WALLPAPER_THEME"):
         _set_gsettings_icon_theme(theme_name)
     if do_configs:
         _update_gtk_config_files(theme_name)

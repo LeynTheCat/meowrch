@@ -20,7 +20,8 @@ CHARGED_COLOR=""
 mkdir -p "$FLAG_DIR"
 
 has_battery() {
-    local battery_path=$(upower -e | grep 'BAT')
+    command -v upower >/dev/null 2>&1 || return 1
+    local battery_path=$(upower -e 2>/dev/null | grep -E 'BAT|battery')
     [ -z "$battery_path" ] && return 1 || return 0
 }
 
@@ -42,6 +43,8 @@ notify_battery_time() {
 }
 
 print_status() {
+    has_battery || { echo ""; return 0; }
+
     local charge=$(get_battery_charge)
     local charging_status=$(is_charging)
     local icon=""
@@ -99,33 +102,35 @@ print_status() {
 }
 
 check_battery_notifications() {
+    has_battery || return 0
+
     local battery_charge=$(get_battery_charge)
     local charging_status=$(is_charging)
     local lock_file="$FLAG_DIR/.battery.lock"
-    
+
     # Если началась зарядка, удаляем все флаги
     if [ "$charging_status" == "charging" ]; then
         rm -f "$FLAG_DIR"/*.flag 2>/dev/null
         return
     fi
-    
+
     # Проверяем каждый порог
     for threshold in "${BATTERY_THRESHOLDS[@]}"; do
         local flag_file="$FLAG_DIR/battery_${threshold}.flag"
-        
+
         if [ "$battery_charge" -le "$threshold" ]; then
             # Используем flock для атомарной проверки и создания флага
             (
                 flock -n 200 || exit 1
-                
+
                 # Повторная проверка внутри lock
                 if [ ! -f "$flag_file" ]; then
                     local urgency="critical"
                     local timeout=10000
-                    
+
                     # Для 5% делаем чтобы уведомление не закрывалось
                     if [ "$threshold" -eq 5 ]; then
-                        timeout=0 
+                        timeout=0
                     fi
 
                     touch "$flag_file"
@@ -134,8 +139,8 @@ check_battery_notifications() {
                     if [ "$threshold" -eq 3 ]; then
                         sh ${XDG_BIN_HOME:-$HOME/bin}/screen-lock.sh --suspend
                         exit 0
-                    fi 
-                    
+                    fi
+
                     notify-send "Low battery charge" \
                         "The battery charge level is $battery_charge%, connect the charger." \
                         -u "$urgency" \
@@ -153,7 +158,7 @@ main() {
     local status_mode=false
     local notify_mode=false
     local icon_only=false
-    
+
     while [[ "$#" -gt 0 ]]; do
         case "$1" in
             --status)
@@ -202,49 +207,5 @@ main() {
 if has_battery; then
     main "$@"
 else
-    status_mode=false
-    icon_only=false
-
-    while [[ $# -gt 0 ]]; do
-        case "$1" in
-            --status)
-                status_mode=true
-                shift
-                ;;
-            --icon-only)
-                icon_only=true
-                shift
-                ;;
-            --charged-color)
-                CHARGED_COLOR="$2"
-                shift 2
-                ;;
-            --discharged-color)
-                DISCHARGED_COLOR="$2"
-                shift 2
-                ;;
-            *)
-                shift
-                ;;
-        esac
-    done
-
-    if [[ $status_mode == true ]]; then
-        output="󱟩"
-        color="$DISCHARGED_COLOR"
-        
-        if ! $icon_only; then
-            if [[ -n "$color" ]]; then
-                case "$SESSION_TYPE" in
-                    "wayland") echo "<span color='$color'>$output</span>" ;;
-                    "x11")     echo "%{F$color}$output%{F-}" ;;
-                    *)         echo "$output" ;;
-                esac
-            else
-                echo "$output"
-            fi
-        else
-            echo "$output"
-        fi
-    fi
+    exit 0
 fi

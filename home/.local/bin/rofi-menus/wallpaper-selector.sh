@@ -22,6 +22,70 @@ LOCK_FILE="$CACHE_DIR/cache.lock"
 MAX_THREADS=$(nproc 2>/dev/null || echo 4)
 RADIUS=15
 
+NEOWALL_SHADERS_DIR="${DATA_HOME}/wallpapers/neowall"
+NEOWALL_DEFAULT_SHADER="$NEOWALL_SHADERS_DIR/cosmic_nebula.glsl"
+STOCK_SHADER_DIRS=(
+    /usr/share/neowall/shaders
+    "${DATA_HOME}/neowall/shaders"
+    "${XDG_CONFIG_HOME:-$HOME/.config}/neowall/shaders"
+    "${XDG_CACHE_HOME:-$HOME/.cache}/neowall-theme-sync/shaders"
+)
+declare -a NEOWALL_SHADERS
+
+is_stock_shader() {
+    local candidate="$1" base dir
+    [[ -n "$candidate" ]] || return 1
+    [[ "$(realpath -m "$candidate")" == "$(realpath -m "$NEOWALL_DEFAULT_SHADER")" ]] && return 1
+
+    base=$(basename "$candidate")
+    base="${base%.*}"
+    for dir in "${STOCK_SHADER_DIRS[@]}"; do
+        [[ -f "$dir/$base.glsl" || -f "$dir/$base.neowall" ]] && return 0
+    done
+    return 1
+}
+
+collect_shaders() {
+    NEOWALL_SHADERS=()
+    [[ -d "$NEOWALL_SHADERS_DIR" ]] || return 0
+
+    local shader
+    while IFS= read -r -d '' shader; do
+        is_stock_shader "$shader" && continue
+        NEOWALL_SHADERS+=("$shader")
+    done < <(find "$NEOWALL_SHADERS_DIR" -maxdepth 1 -type f -name '*.glsl' -print0 2>/dev/null)
+}
+
+
+render_neowall_previews() {
+    command -v neowall >/dev/null 2>&1 || return 0
+    collect_shaders
+    ((${#NEOWALL_SHADERS[@]})) || return 0
+
+    local shader name source preview tmp rendered=0
+    for shader in "${NEOWALL_SHADERS[@]}"; do
+        name=$(basename "$shader" .glsl)
+        preview="$NEOWALL_SHADERS_DIR/$name.png"
+        [[ -s "$preview" && ! "$shader" -nt "$preview" ]] && continue
+
+        source="$shader"
+        [[ -f "$NEOWALL_SHADERS_DIR/$name.neowall" ]] && source="$NEOWALL_SHADERS_DIR/$name.neowall"
+
+        tmp="$preview.tmp.$$"
+        if neowall render "$source" -o "$tmp" >/dev/null 2>&1 && [[ -s "$tmp" ]]; then
+            mv -f "$tmp" "$preview"
+            rendered=$((rendered+1))
+        else
+            rm -f "$tmp"
+        fi
+    done
+
+    if (( rendered > 0 )); then
+        notify-send -a "Wallpaper Selector" \
+            "🎨 Pre-rendered $rendered NeoWall shader preview(s)" >/dev/null 2>&1 || true
+    fi
+}
+
 # Initialize cache directory
 mkdir -p "$CACHE_DIR"
 touch "$CACHE_MAPPING"
@@ -98,6 +162,9 @@ safe_jq() {
 validate_cache() {
     declare -A existing_hashes
     while IFS= read -r -d $'\0' f; do
+        case "$f" in
+            "$NEOWALL_SHADERS_DIR"/*.png) is_stock_shader "${f%.png}.glsl" && continue ;;
+        esac
         h=$(get_hash "$f")
         existing_hashes["${h}.png"]=1
     done < <(find -L "${WALLPAPERS_DIRS[@]}" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) -print0 2>/dev/null)
@@ -131,12 +198,16 @@ generate_rounded_thumbnail() {
 }
 
 generate_thumbnails() {
+    render_neowall_previews
     validate_cache
 
     declare -A file_hashes
     declare -a files
     while IFS= read -r -d $'\0' f; do
         [[ -z "$f" || ! -e "$f" ]] && continue
+        case "$f" in
+            "$NEOWALL_SHADERS_DIR"/*.png) is_stock_shader "${f%.png}.glsl" && continue ;;
+        esac
         h=$(get_hash "$f")
         if [[ ! -v file_hashes[$h] ]]; then
             file_hashes[$h]=1
@@ -197,7 +268,28 @@ generate_thumbnails() {
 generate_rofi_list() {
     echo -en "Random Wallpaper\x00icon\x1f$RANDOM_ICON\n"
     jq -r 'to_entries[] | "\(.value)=\(.key)"' "$CACHE_MAPPING" | while IFS='=' read -r p h; do
+        case "$p" in
+            "$NEOWALL_SHADERS_DIR"/*.png) continue ;;
+        esac
         [[ -f "$CACHE_DIR/$h" ]] && echo -en "$(basename "$p")\x00icon\x1f$CACHE_DIR/$h\n"
+    done
+
+    collect_shaders
+    for path in "${NEOWALL_SHADERS[@]}"; do
+        label=$(basename "$path")
+        icon=""
+        preview="$NEOWALL_SHADERS_DIR/${label%.*}.png"
+
+        if [[ -s "$preview" ]]; then
+            h=$(get_hash "$preview").png
+            [[ -f "$CACHE_DIR/$h" ]] && icon="$CACHE_DIR/$h"
+        fi
+
+        if [[ -n "$icon" ]]; then
+            echo -en "$label\x00icon\x1f$icon\n"
+        else
+            echo -en "$label\n"
+        fi
     done
 }
 
@@ -210,7 +302,8 @@ main() {
     generate_thumbnails
 
     if [[ "$1" == "--random" ]]; then
-        readarray -t walls < <(jq -r '.[]' "$CACHE_MAPPING")
+        readarray -t walls < <(jq -r --arg d "$NEOWALL_SHADERS_DIR" '
+            .[] | select(startswith($d + "/") | not)' "$CACHE_MAPPING")
         if (( ${#walls[@]} == 0 )); then
             echo "No wallpapers found in cache!"
             exit 1
@@ -221,8 +314,12 @@ main() {
         [[ -z "$selected" ]] && exit 0
 
         if [[ "$selected" == "Random Wallpaper" ]]; then
-            readarray -t walls < <(jq -r '.[]' "$CACHE_MAPPING")
+            readarray -t walls < <(jq -r --arg d "$NEOWALL_SHADERS_DIR" '
+            .[] | select(startswith($d + "/") | not)' "$CACHE_MAPPING")
             wall="${walls[RANDOM % ${#walls[@]}]}"
+        elif [[ "$selected" == *.glsl || "$selected" == *.neowall ]] &&
+             [[ -f "$NEOWALL_SHADERS_DIR/$selected" ]]; then
+            wall="$NEOWALL_SHADERS_DIR/$selected"
         else
             wall=$(jq -r --arg n "$selected" '
                         to_entries[] | 
